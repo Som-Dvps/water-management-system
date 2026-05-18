@@ -1,0 +1,1 @@
+<?php require_once __DIR__ . '/../includes/auth.php'; require_role('staff'); $title='Bills'; require_once __DIR__ . '/../includes/header.php'; require_once __DIR__ . '/../includes/pages/bills.php'; require_once __DIR__ . '/../includes/footer.php';
