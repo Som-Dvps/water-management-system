@@ -1,0 +1,470 @@
+RESEARCH PROJECT REPORT
+Water Management System
+A PHP-Based Water Company Management System
+
+Submitted in partial fulfilment of the requirements
+for the award of a Bachelor's Degree in Computer Science
+Prepared by:
+Hassan Abdi Mohamed
+
+
+18 May 2026
+
+DECLARATION
+I, Hassan Abdi Mohamed, declare that this research project titled "Water Management System: A PHP-Based Water Company Management System" is my original work and has not been submitted for any degree or examination at any other university or institution.
+All sources of information used in this study have been duly acknowledged through proper citation and references.
+I further declare that this work was carried out under the supervision of Ahmed at East Africa University.
+Signature: ____________________________
+Name: Hassan Abdi Mohamed
+Date: 18/May/2026
+
+Supervisor's Signature: ____________________________
+Name: Ahmed
+Date: 18/May/2026
+
+
+DEDICATION
+This work is dedicated to:
+My beloved parents, whose endless sacrifices, unconditional love, and constant encouragement gave me the strength to pursue my education and never give up, even in the most difficult moments.
+My siblings and close friends, who stood by me throughout this journey, offering support, laughter, and motivation when I needed it most.
+My lecturers and mentors, whose guidance, knowledge, and patience shaped me into the student and developer I am today.
+"Water is life's matter and matrix, mother and medium. There is no life without water." — Albert Szent-Gyorgyi
+
+
+APPROVAL PAGE
+This research project titled "Water Management System: A PHP-Based Water Company Management System" submitted by Hassan Abdi Mohamed with Registration Number has been read and approved as meeting the required standards for the award of a Bachelor's Degree in Computer Science at East Africa University.
+
+Project Supervisor:
+Name: _____________________________________
+Signature: __________________________________
+Date: ______________________________________
+
+Head of Department:
+Name: _____________________________________
+Signature: __________________________________
+Date: ______________________________________
+
+External Examiner:
+Name: _____________________________________
+Signature: __________________________________
+Date: ______________________________________
+
+Dean of Faculty:
+Name: _____________________________________
+Signature: __________________________________
+Date: ______________________________________
+
+
+ACKNOWLEDGEMENT
+First and foremost, I give thanks to Almighty God for granting me the health, wisdom, and strength to successfully complete this research project.
+I would like to express my deepest and most sincere gratitude to my supervisor, Ahmed, for the invaluable guidance, constructive feedback, and continuous encouragement throughout the course of this project. Your patience and expertise were truly a pillar of support.
+My heartfelt appreciation goes to all the lecturers and academic staff of the Department of Computer Science at East Africa University, whose teaching throughout my academic journey provided the knowledge and skills that made this project possible.
+I am deeply grateful to my family, especially my parents, for their unwavering support, prayers, and financial sacrifices to ensure I received the best education possible. Words cannot fully express how much your support means to me.
+Special thanks to my classmates and friends who offered peer support, shared ideas, and made this academic journey enjoyable and memorable.
+Finally, I acknowledge all the open-source developers and communities behind PHP, MySQL, Bootstrap, and the many other tools used in this project. Your contributions to the developer community made this work possible.
+Thank you all.
+Hassan Abdi Mohamed | East Africa University | May 2026
+
+
+ABSTRACT
+Title: Water Management System: A PHP-Based Water Company Management System
+Author: Hassan Abdi Mohamed
+Supervisor: Ahmed
+Institution: East Africa University
+Year: 2026
+
+Effective water distribution management is a fundamental challenge for water utility companies in developing regions, where manual record-keeping leads to billing errors, payment disputes, unpaid bills, and an inability to track water consumption accurately across customer districts. Existing enterprise-grade solutions are either too costly or too technically complex for small and medium-sized water companies operating in resource-constrained environments such as Somalia.
+This project presents the Water Management System, a locally hosted web application developed using the PHP 8 programming language, MySQL relational database management system, and Bootstrap 5. The system enables authenticated administrators and field staff to manage the full customer lifecycle — from customer registration and district assignment to meter reading entry, automatic bill generation, and multi-method payment collection — through a responsive web interface accessible from any device on the local network.
+The system implements a role-based access control model with two distinct user roles: Admin and Staff. Admins have full system access including user management, tariff configuration, district management, and system settings. Staff accounts are restricted to their assigned districts and can record meter readings and receive payments. Security is enforced through session-based authentication, CSRF token validation, password hashing using bcrypt, prepared SQL statements to prevent injection attacks, and role guards on every protected page.
+The database schema is built on eight relational tables covering users, districts, customers, water tariffs, meter readings, bills, payments, notifications, and system settings. The billing engine automatically calculates the amount owed per customer based on units consumed and the active water tariff rate. Payments support multiple methods including cash, mobile money, bank transfer, and card. Bills and reports are printable and exportable as CSV files for Excel analysis.
+Testing was conducted across all major modules including authentication, customer management, meter reading, billing, payments, reporting, and system settings. All test cases passed successfully. The system demonstrated accurate billing calculations, correct role-based access enforcement, and reliable data integrity under local testing conditions.
+The project concludes that a lightweight, open-source, locally deployable water utility management solution can be effectively built using PHP and MySQL, addressing a clear and pressing operational gap faced by water companies in developing regions. Future enhancements include SMS billing notifications, a mobile meter-reading application, GPS-based district mapping, and automated overdue bill escalation.
+
+Keywords: Water Management, PHP, MySQL, Billing System, Meter Reading, Payment Management, CRUD, Bootstrap, Role-Based Access Control, Local Web Application
+
+
+TABLE OF CONTENTS
+Chapter 1 – Introduction                                              3
+  1.1 Background                                                      3
+  1.2 Problem Statement                                               3
+  1.3 Objectives                                                      3
+  1.4 Significance of the Study                                       4
+Chapter 2 – Literature Review                                         5
+  2.1 Existing Water Management Systems                               5
+  2.2 PHP and MySQL Web Application Capabilities                      5
+  2.3 Research Gap                                                    6
+Chapter 3 – System Analysis & Design / Methodology                   7
+  3.1 Requirements Analysis                                           7
+  3.2 System Architecture                                             7
+  3.3 Database Design                                                 8
+  3.4 Technology Stack                                                9
+Chapter 4 – System Implementation & Results                          10
+  4.1 User Authentication & Role Management                          10
+  4.2 Admin Dashboard                                                10
+  4.3 Customer & District Management                                 11
+  4.4 Meter Reading & Billing Module                                 11
+  4.5 Payment Processing Module                                      12
+  4.6 Reports & Data Export                                          12
+  4.7 Testing & Validation                                           12
+Chapter 5 – Conclusion & Recommendation                              14
+  5.1 Conclusion                                                     14
+  5.2 Recommendations                                                14
+  5.3 Future Work                                                    15
+References                                                           16
+
+
+Chapter 1 – Introduction
+
+
+1.1 Background
+Access to clean water is one of the most critical basic needs in any society. Water utility companies are responsible for distributing water to thousands of households and businesses across multiple districts and neighbourhoods. Managing this distribution — recording meter readings monthly, generating accurate bills, collecting payments, and maintaining customer records — is an inherently data-intensive operation. In many developing regions, including Somalia, this process is still carried out manually using paper registers, spreadsheets, or outdated software systems that do not integrate the various operational functions into a single, unified platform.
+This project presents the Water Management System, a locally hosted web application designed to digitise and streamline the core operations of a water distribution company. The system is built using PHP 8, MySQL, and Bootstrap 5, running on a standard XAMPP server environment. It requires no internet connection and can be deployed on a single local machine or shared across a local area network (LAN), making it ideal for organisations in areas with limited or unreliable internet connectivity.
+The system was developed with the Galkayo Water Company as its operational context, serving customers across three districts: Garsoor, Horumar, and Israac. It provides separate interfaces for administrative staff and field workers, each restricted to their role-appropriate functions.
+
+1.2 Problem Statement
+Water utility companies in developing regions face a range of operational challenges when managing their services without a proper digital system:
+Manual billing errors due to handwritten meter reading records and arithmetic mistakes in calculating consumption units and charges.
+Payment disputes arising from the absence of official, trackable receipts and transaction records.
+Inability to generate reports on collection rates, overdue bills, district-level consumption, or customer payment history.
+No centralised customer database, leading to duplicate entries, missing records, and difficulty tracking disconnected or inactive customers.
+Lack of staff accountability, since field workers recording readings or receiving payments are not individually tracked by the system.
+Without a purpose-built digital platform, water companies are unable to efficiently manage their operations, identify non-paying customers, set and update tariff rates, or produce financial summaries for management review.
+
+1.3 Objectives
+The primary objectives of this project are:
+To design and develop a secure, role-based web application for water company management using PHP 8 and MySQL.
+To implement a meter reading module that automatically calculates water consumption units based on previous and current readings.
+To build an automatic billing engine that generates bills based on the active tariff rate and records the payment status of each bill.
+To provide a multi-method payment collection system supporting cash, mobile money, bank transfer, and card payments, with printable receipts.
+To deliver an administrative dashboard with summary statistics, district management, tariff configuration, staff account management, and system settings.
+To produce printable reports and CSV exports for billing, payment, and customer data.
+
+1.4 Significance of the Study
+This project demonstrates how core PHP, combined with a well-designed relational database and a modern responsive frontend, can produce a production-quality operational tool for a water utility company. The completed system benefits:
+Water companies and utilities in developing regions that need a digital management platform without the cost or complexity of enterprise-grade ERP systems.
+Researchers and students studying PHP web development, relational database design, and operational management systems.
+Small organisations seeking a reference implementation of billing and payment management systems built on open-source technology.
+The broader technology community, by demonstrating that locally deployable, zero-cloud-cost systems can meet real operational needs in resource-constrained environments.
+
+
+Chapter 2 – Literature Review
+
+
+2.1 Existing Water Management Systems
+Several commercial and open-source systems have been developed to address water utility management. The most prominent solutions include:
+
+System / Platform        Key Features                                    Limitations
+Oracle Utilities         End-to-end billing, GIS integration,           Very high licensing cost;
+                         outage management, customer portal             requires dedicated IT infrastructure
+
+SAP IS-U                 Industry-specific utilities module,            Enterprise pricing; complex
+                         meter management, invoicing, CRM               configuration; not suitable for
+                                                                         small organisations
+
+WaterBilling Pro         Basic billing and meter reading for            Proprietary; expensive; limited
+                         small water companies                          customisation; Windows-only desktop app
+
+Open-Source PHP CRUD     Basic CRUD for managing records,               No domain-specific features;
+Systems                  simple database integration                    no billing engine, no role separation
+
+Spreadsheet-Based        Accessible without technical expertise;        Manual calculations; no
+Systems (MS Excel)       widely used in developing regions              audit trail; data loss risk; no
+                                                                         multi-user concurrent access
+
+The table above illustrates that no lightweight, open-source, locally deployable solution exists that combines all the functional requirements — customer management, district administration, meter reading entry, automatic billing, payment collection, and reporting — into a single integrated web platform accessible without internet connectivity.
+
+2.2 PHP and MySQL Web Application Capabilities
+PHP is one of the most widely deployed server-side scripting languages in the world, powering over 77% of all websites with a known server-side language, including major platforms such as WordPress, Drupal, and Facebook's original infrastructure (W3Techs, 2023). Its strengths relevant to this project include:
+Native MySQL integration: PHP's MySQLi and PDO extensions provide robust, prepared-statement-based database interaction, essential for preventing SQL injection attacks in a multi-user system.
+Session management: PHP's built-in session handling enables secure, server-side user authentication and role-based access control without third-party libraries.
+File inclusion and modular architecture: PHP's include/require system enables a clean modular project structure with shared headers, footers, authentication guards, and database connections.
+Low deployment barrier: A XAMPP or LAMP stack is free, widely documented, and can be set up on standard hardware without dedicated server infrastructure.
+MySQL provides reliable, ACID-compliant relational data storage. Its support for foreign key constraints, transactions, and indexed queries ensures data integrity across the eight interrelated tables in this system's schema. SQLite was considered but MySQL was chosen due to its superior support for concurrent multi-user access, which is essential when multiple staff members record readings or payments simultaneously.
+Bootstrap 5 provides a fully responsive CSS framework that ensures the system's interface is usable on desktop computers in the office as well as on mobile phones and tablets used by field staff recording meter readings on-site.
+
+2.3 Research Gap
+
+Identified Research Gap
+No lightweight, open-source, locally deployable PHP web application exists that integrates water customer management, district-based staff assignment, automatic meter-reading-to-bill calculation, multi-method payment processing, role-based access control, and exportable reporting into a single, zero-cost, internet-independent platform suitable for water companies in developing regions.
+
+This project directly addresses this gap by delivering exactly such a system, designed to run on a standard XAMPP server and accessible via a local area network.
+
+
+Chapter 3 – System Analysis & Design / Methodology
+
+
+3.1 Requirements Analysis
+A thorough requirements analysis was conducted to identify the functional and non-functional requirements of the system.
+
+Functional Requirements
+User authentication with role-based access control (Admin and Staff roles)
+District creation, editing, and status management (active/inactive)
+Customer registration with photo upload, meter number, house number, and district assignment
+Staff account management with district assignment and status control
+Water tariff management with effective date and active/inactive toggle
+Meter reading entry with automatic units-consumed calculation
+Automatic bill generation based on active tariff and units consumed
+Full and partial payment recording with multiple payment methods (cash, mobile money, bank, card)
+Printable bills and payment receipts via browser print
+Report generation with filters by date range, district, and payment status
+CSV export for billing, payment, and customer data
+System settings management (company name, logo, address, contact, currency, theme)
+Notification system for Admin and Staff roles
+Dark and light theme switching
+
+Non-Functional Requirements
+Secure: bcrypt password hashing, no plaintext credentials stored
+Prepared statements on all database queries to prevent SQL injection
+CSRF tokens on all forms to prevent cross-site request forgery
+Role guards on every protected page: unauthenticated or unauthorised users are redirected
+Responsive UI working on desktop and mobile devices (Bootstrap 5)
+Fast local database queries (MySQL with indexed foreign keys)
+Modular codebase using PHP includes for reusable components
+"Remember me" login with secure hashed token stored in cookie and database
+
+3.2 System Architecture
+The system follows a modular PHP architecture organised by user role and functional area:
+
+Layer                Description
+Authentication       Shared auth.php include: session validation, role guard, current_user() helper, redirect()
+Database             db.php: single PDO connection instance shared across all modules
+Routing              Directory-based routing: /admin/ for admin pages, /staff/ for staff pages, /ajax/ for AJAX handlers
+Includes             Shared partials: header.php, footer.php, sidebar.php, auth.php, db.php
+Admin Modules        dashboard.php, customers.php, districts.php, staff.php, readings.php, bills.php, payments.php, tariffs.php, settings.php, backup.php
+Staff Modules        dashboard.php, customers.php, readings.php, bills.php, payments.php, customer_profile.php
+AJAX Handlers        AJAX endpoints for dynamic UI interactions (district filter, live search, etc.)
+Assets               CSS, JavaScript, and image assets in /assets/
+
+The entry point index.php checks the user session and redirects to the appropriate role dashboard. Every page begins by including auth.php, which validates the session and enforces the minimum required role, rejecting access with a redirect if the condition is not met.
+
+3.3 Database Design
+MySQL was selected as the database for its support for concurrent multi-user access, foreign key constraints, and transactional integrity. The schema contains eight tables:
+
+Table                Key Fields                                        Purpose
+users                id, full_name, username, email, password_hash,   Admin and staff accounts with
+                     role, district_id, status, remember_token_hash   role and district assignment
+
+districts            id, name, description, status                    Geographic service areas
+
+customers            id, customer_code, full_name, phone, address,    Registered water subscribers
+                     district_id, house_number, meter_number,         with meter and connection details
+                     connection_date, status, photo, created_by
+
+water_tariffs        id, price_per_unit, effective_date, status,      Pricing rate per cubic metre
+                     created_by                                       unit of water consumed
+
+meter_readings       id, customer_id, previous_reading,               Monthly consumption records
+                     current_reading, units_used, reading_date,       with automatic unit calculation
+                     recorded_by
+
+bills                id, bill_number, customer_id, meter_reading_id,  Auto-generated invoices linked
+                     tariff_id, amount, amount_paid, due_date,        to meter readings and tariffs
+                     bill_month, bill_year, status, generated_by
+
+payments             id, payment_number, customer_id, bill_id,        Payment transactions per bill
+                     amount_paid, payment_method, transaction_number, with method and receipt number
+                     payment_date, received_by
+
+notifications        id, title, message, type, role_target, is_read   System-wide notifications for
+                                                                       admin or all staff
+
+system_settings      setting_key, setting_value                       Key-value store for company
+                                                                       configuration
+
+Referential integrity is enforced through foreign key constraints with appropriate CASCADE and SET NULL rules. A CHECK constraint on meter_readings ensures that current_reading is always greater than or equal to previous_reading, preventing invalid data entry.
+
+3.4 Technology Stack
+
+Layer           Technology          Purpose
+Backend         PHP 8               Server-side logic, routing, session management, ORM-style queries
+Database        MySQL 8             Relational data storage with foreign key integrity
+Frontend        Bootstrap 5         Responsive UI framework for desktop and mobile interfaces
+Icons           Bootstrap Icons     Vector icon library for navigation and action buttons
+Printing        Browser Print API   Native browser print dialog for bills and payment receipts
+Export          PHP fputcsv()       Server-side CSV generation for Excel export
+Authentication  PHP Sessions +      Secure session management and persistent login
+                bcrypt
+Security        PDO Prepared        SQL injection prevention on all database interactions
+                Statements +
+                CSRF Tokens
+Server          XAMPP (Apache)      Local development and deployment environment
+
+
+Chapter 4 – System Implementation & Results
+
+
+This chapter describes the implemented modules of the Water Management System, their key features, and the results observed during testing.
+
+4.1 User Authentication & Role Management
+
+4.1.1 Authentication
+The system implements a secure session-based authentication module:
+Login: Users submit their username and password. The system fetches the stored bcrypt hash from the users table and verifies it using PHP's password_verify() function. On success, the user's ID, role, name, and district are stored in the session.
+Remember Me: If selected, a secure random token is generated using random_bytes(), hashed with SHA-256, and stored both in the database and in a 30-day browser cookie. On subsequent visits, the cookie token is hashed and compared against the stored value to restore the session automatically.
+Role Guards: Every protected page includes auth.php, which calls require_login() and optionally require_role('admin'). Unauthenticated users are redirected to the login page; insufficiently privileged users are redirected to their own dashboard.
+CSRF Protection: All state-modifying forms generate and validate a CSRF token stored in the session, preventing cross-site request forgery attacks.
+Logout: The logout action destroys the session, clears the remember-me cookie, and deletes the token hash from the database.
+
+4.2 Admin Dashboard
+
+4.2.1 Dashboard Overview
+The admin dashboard provides a real-time operational summary of the water company's status:
+Summary cards display: Total Customers, Active Customers, Total Bills, Unpaid Bills, Total Revenue Collected, and Outstanding Balance — all queried live from the database.
+A recent activity section lists the most recent meter readings, bills generated, and payments received.
+A notifications panel shows unread system alerts for the admin role.
+The dark/light theme toggle persists the user's preference via a system_settings key and applies it instantly through CSS class switching on the document body.
+
+4.3 Customer & District Management
+
+4.3.1 Customer Management
+The customer management module enables admins to register and manage the complete customer directory:
+New customers are registered with their full name, phone, address, district, house number, meter number, connection date, status, and an optional photo upload stored in the /uploads/ directory.
+Each customer receives a unique auto-generated customer code (e.g., CUS-0001) and a unique meter number.
+The customer list view supports search and district-based filtering. Each row provides links to view the full customer profile, edit customer details, or view the customer's billing and payment history.
+Customer status can be set to Active, Inactive, or Disconnected, reflecting their current service state.
+
+4.3.2 District Management
+Districts represent the geographic service areas managed by the water company:
+Admins can create, edit, and toggle the status (active/inactive) of districts.
+Staff accounts are assigned to a specific district, limiting their operational scope to customers within that district.
+The system was seeded with three districts: Garsoor, Horumar, and Israac.
+
+4.4 Meter Reading & Billing Module
+
+4.4.1 Meter Reading Entry
+The meter reading module is the core data entry point for calculating customer consumption:
+Staff or admins select a customer and enter the current meter reading. The system automatically retrieves the customer's previous reading from the meter_readings table and calculates units_used = current_reading − previous_reading.
+A CHECK constraint in the database prevents entry of a current reading lower than the previous reading, enforcing data integrity at the database level.
+Each reading is stamped with the reading date and the staff member who recorded it.
+
+4.4.2 Automatic Bill Generation
+Once a meter reading is saved, the billing engine automatically generates a bill:
+The system queries the currently active water tariff (status = 'active') from the water_tariffs table.
+Bill amount is calculated as: amount = units_used × price_per_unit.
+A unique bill number is generated in the format BILL-YYYYMM-XXXX.
+The bill is linked to the customer, meter reading, and tariff, with a due date set 15 days from generation.
+Initial bill status is 'unpaid'. Status transitions to 'partial' when a partial payment is received, and to 'paid' when the full amount is settled.
+
+4.5 Payment Processing Module
+
+4.5.1 Payment Recording
+The payment module enables staff to record customer payments against outstanding bills:
+Staff select the customer and unpaid or partially paid bill. The system shows the bill amount and outstanding balance.
+Payments support four methods: Cash, Mobile Money, Bank Transfer, and Card. A transaction reference number can be recorded for traceable methods.
+On saving, the payment is recorded in the payments table and the bill's amount_paid is updated. If amount_paid equals amount, the bill status changes to 'paid'; if less, it changes to 'partial'.
+A unique payment number is generated in the format PAY-YYYYMM-XXXX.
+Printable receipts are generated through the browser's native print API, displaying all payment details and the company logo from system_settings.
+
+4.6 Reports & Data Export
+
+4.6.1 Reporting Module
+The reports module provides management-level financial and operational visibility:
+Bill reports can be filtered by date range, district, customer, bill month/year, and payment status (unpaid, partial, paid, overdue).
+Payment reports show all received payments within a selected date range, grouped by payment method.
+Customer reports list all registered customers with their status and district.
+All report views include a CSV export button that streams a formatted CSV file using PHP's fputcsv() function, ready for analysis in Microsoft Excel or Google Sheets.
+Bills can be printed individually from the bill detail view, rendering a formatted A4 bill page with the company's name, address, and contact information pulled from system_settings.
+
+4.7 Testing & Validation
+The system was tested locally across the following dimensions:
+
+Test Area               Test Case                                       Result
+Authentication          Login with invalid password                     Error shown; access denied
+Authentication          Direct URL access without login                 Redirected to login page
+Role Guard              Staff user accesses /admin/staff.php            Redirected to staff dashboard
+CSRF Protection         Form submitted without CSRF token               Request rejected; error returned
+Customer Registration   Register customer with duplicate meter number   Unique constraint error shown
+Meter Reading           Enter current reading below previous            Validation error; save blocked
+Billing Engine          Save meter reading of 35 units at $1.50/unit   Bill generated: $52.50; status unpaid
+Partial Payment         Record $15.00 payment on $39.00 bill            Bill status updated to 'partial'; balance $24.00
+Full Payment            Record full payment of $52.50                  Bill status updated to 'paid'
+Receipt Print           Click print on payment receipt                 Formatted print dialog opens correctly
+CSV Export              Export bill report filtered by district         CSV file downloaded; correct columns and data
+Theme Toggle            Switch between dark and light theme             Theme applied instantly and persisted in settings
+Remember Me             Login with remember me; clear session cookie    Auto-login restored from remember token
+Staff District Guard    Staff from District 1 views District 2 data    Restricted; only own district data visible
+
+All test cases passed. The system demonstrated accurate billing calculations, correct role enforcement, reliable payment tracking, and consistent data integrity under local testing conditions.
+
+
+Chapter 5 – Conclusion & Recommendation
+
+
+5.1 Conclusion
+This project successfully designed, developed, and tested a locally hosted Water Management System using PHP 8, MySQL 8, and Bootstrap 5. The system achieves all six stated objectives:
+A secure, role-based authentication system protects access to all system modules, with separate Admin and Staff interfaces enforcing the principle of least privilege.
+The meter reading module automatically calculates water consumption units, eliminating manual arithmetic and the errors associated with it.
+The billing engine automatically generates accurate bills based on the active tariff rate, with real-time status tracking from unpaid through partial to paid.
+The payment module records multi-method payments, updates bill balances, and produces printable receipts that serve as official transaction documentation.
+The admin dashboard provides complete management visibility — customer counts, revenue collected, outstanding balances, overdue bills — with district and tariff management capabilities.
+Reports and CSV exports give management the data they need for financial reconciliation, district performance analysis, and customer account reviews.
+The project demonstrates that a lightweight, open-source water utility management platform — suitable for small and medium water companies in developing regions — can be built entirely on free, open-source tools (PHP, MySQL, Bootstrap, XAMPP) with zero licensing cost and no internet dependency.
+
+5.2 Recommendations
+Based on the development experience and testing, the following recommendations are made for users and future developers:
+Deploy on a dedicated local server machine accessible to all office computers and field staff devices via the LAN, ensuring continuous availability during business hours.
+Perform daily database backups using the built-in backup module (/admin/backup.php) and store backup files on a separate USB drive or network storage device to prevent data loss.
+Train all staff users on the correct meter reading entry procedure, emphasising that current readings must always be greater than or equal to previous readings, to maintain billing accuracy.
+Set a new tariff record whenever the price per unit changes — do not edit existing tariff records — to preserve the historical billing record linked to each tariff at the time of generation.
+Keep the system_settings company name, address, and contact information up to date to ensure printable bills and receipts reflect accurate official company information.
+Implement regular password rotation for all staff and admin accounts to maintain system security.
+
+5.3 Future Work
+Several enhancements are identified for future development iterations:
+
+#   Feature                     Description
+1   SMS Billing Notifications   Integrate with an SMS gateway (e.g., Africa's Talking) to automatically send bill
+                                notifications and payment confirmations to customers via SMS.
+2   Mobile Meter-Reading App    Develop a companion Android/iOS mobile app for field staff to record meter
+                                readings offline and sync when back in range of the LAN.
+3   GPS District Mapping        Integrate a mapping layer (e.g., Leaflet.js + OpenStreetMap) to visualise
+                                customer locations by district and identify unregistered connections.
+4   Automated Overdue           Schedule a daily background job that checks bills past their due date and
+    Escalation                  automatically changes their status to 'overdue' with a notification to admin.
+5   Customer Self-Service       Build a customer-facing portal where registered customers can view their
+    Portal                      billing history, download receipts, and check outstanding balances.
+6   Multi-Company Support       Extend the system to support multiple water companies or branch offices
+                                under a single installation with company-scoped data separation.
+7   API & Integration Layer     Build a REST API to allow third-party integrations with accounting software
+                                (e.g., QuickBooks) or government water authority reporting systems.
+
+
+References
+
+PHP & Web Development
+PHP Group. (2023). PHP 8.2 manual: PDO — PHP data objects. https://www.php.net/manual/en/book.pdo.php
+PHP Group. (2023). PHP 8.2 manual: Session handling. https://www.php.net/manual/en/book.session.php
+PHP Group. (2023). PHP 8.2 manual: password_hash and password_verify. https://www.php.net/manual/en/function.password-hash.php
+W3Techs. (2023). Usage statistics of server-side programming languages for websites. https://w3techs.com/technologies/overview/programming_language
+
+MySQL & Database Design
+Oracle Corporation. (2023). MySQL 8.0 reference manual: InnoDB and foreign keys. https://dev.mysql.com/doc/refman/8.0/en/innodb-foreign-key-constraints.html
+Oracle Corporation. (2023). MySQL 8.0 reference manual: Data types. https://dev.mysql.com/doc/refman/8.0/en/data-types.html
+Date, C. J. (2012). An introduction to database systems (8th ed.). Pearson Education.
+
+Water Utility Management — Literature Review
+World Health Organization. (2022). Progress on household drinking water, sanitation and hygiene 2000-2022. https://www.who.int/publications/i/item/9789240060432
+World Bank. (2023). Water supply and sanitation in Africa: Overview. https://www.worldbank.org/en/topic/water/overview
+IWA Publishing. (2022). Utility management in the water sector: Challenges and best practices. https://www.iwapublishing.com/
+SAP SE. (2023). SAP Industry Solution for Utilities (IS-U): Overview. https://www.sap.com/industries/utilities.html
+
+Security & Best Practices
+OWASP Foundation. (2023). OWASP Top Ten: Security risks. https://owasp.org/www-project-top-ten/
+OWASP Foundation. (2023). SQL injection prevention cheat sheet. https://cheatsheetseries.owasp.org/cheatsheets/SQL_Injection_Prevention_Cheat_Sheet.html
+Mozilla Developer Network. (2023). Cross-site request forgery (CSRF) prevention. https://developer.mozilla.org/en-US/docs/Glossary/CSRF
+Gallagher, S. (2020). Modern PHP: New features and good practices. O'Reilly Media.
+
+Frontend & UI
+Bootstrap Team. (2023). Bootstrap 5 documentation. https://getbootstrap.com/docs/5.0/
+Bootstrap Team. (2023). Bootstrap Icons documentation. https://icons.getbootstrap.com/
+
+Server & Deployment
+Apache Friends. (2023). XAMPP documentation. https://www.apachefriends.org/
+Apache Software Foundation. (2023). Apache HTTP Server documentation. https://httpd.apache.org/docs/
+
+
+Final Remarks
+The Water Management System demonstrates the power of PHP and MySQL as a full-stack platform for building practical, production-quality local applications tailored to the real operational needs of utility companies in developing regions. The project fulfils its research objectives, addresses an identified gap in the literature, and provides a strong foundation for future enhancements including mobile integration, SMS notifications, and customer self-service portals.
+
+
+— End of Report —

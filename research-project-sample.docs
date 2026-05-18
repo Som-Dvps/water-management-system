@@ -1,0 +1,447 @@
+RESEARCH PROJECT REPORT
+Bulk Email Dashboard
+A Django-Based Bulk Email Management System
+
+
+Submitted in partial fulfilment of the requirements
+for the award of a Bachelor's Degree in Computer Science
+Prepared by:
+Yusuf Mohamed Abdi
+
+
+May 2026
+DECLARATION
+I, Yusuf Mohamed Abdullahi, declare that this research project titled "Bulk Email Dashboard: A Django-Based Local Bulk Email Management System" is my original work and has not been submitted for any degree or examination at any other university or institution.
+All sources of information used in this study have been duly acknowledged through proper citation and references.
+I further declare that this work was carried out under the supervision of Ahmed at EAU.
+Signature 
+Name: Yusuf Mohamed Abdalle
+Date: 13/may/2026
+ 
+Supervisor's Signature: ____________________________
+Name: Ahmed
+Date: 13/may/2026
+
+DEDICATION
+This work is dedicated to:
+My beloved parents, whose endless sacrifices, unconditional love, and constant encouragement gave me the strength to pursue my education and never give up, even in the most difficult moments.
+My siblings and close friends, who stood by me throughout this journey, offering support, laughter, and motivation when I needed it most.
+My lecturers and mentors, whose guidance, knowledge, and patience shaped me into the student and developer I am today.
+"The secret of getting ahead is getting started." — Mark Twain
+
+APPROVAL PAGE
+This research project titled "Bulk Email Dashboard: A Django-Based Local Bulk Email Management System" submitted by Yusuf Mohamed Abdullahi with Registration Number has been read and approved as meeting the required standards for the award of a Bachelor's Degree in Computer Science at EAU
+ 
+Project Supervisor:
+Name: _____________________________________
+Signature: __________________________________
+Date: ______________________________________
+ 
+Head of Department:
+Name: _____________________________________
+Signature: __________________________________
+Date: ______________________________________
+ 
+External Examiner:
+Name: _____________________________________
+Signature: __________________________________
+Date: ______________________________________
+ 
+Dean of Faculty:
+Name: _____________________________________
+Signature: __________________________________
+Date: ______________________________________
+
+ACKNOWLEDGEMENT
+First and foremost, I give thanks to Almighty God for granting me the health, wisdom, and strength to successfully complete this research project.
+I would like to express my deepest and most sincere gratitude to my supervisor, Ahmed, for the invaluable guidance, constructive feedback, and continuous encouragement throughout the course of this project. Your patience and expertise were truly a pillar of support.
+My heartfelt appreciation goes to all the lecturers and academic staff of the Department of Computer Science at EAU, whose teaching throughout my academic journey provided the knowledge and skills that made this project possible.
+I am deeply grateful to my family, especially my parents, for their unwavering support, prayers, and financial sacrifices to ensure I received the best education possible. Words cannot fully express how much your support means to me.
+Special thanks to my classmates and friends who offered peer support, shared ideas, and made this academic journey enjoyable and memorable.
+Finally, I acknowledge all the open-source developers and communities behind Django, Bootstrap, Chart.js, and the many other tools used in this project. Your contributions to the developer community made this work possible.
+Thank you all.
+Yusuf mohamed ABdullahi EAU May 2026
+
+ABSTRACT
+Title: Bulk Email Dashboard: A Django-Based Local Bulk Email Management System
+Author: Yusuf Mohamed Abadullahi
+Supervisor: Ahmed
+Institution: EAU
+Year: 2026
+ 
+Bulk email communication is a critical tool for businesses, organisations, and individuals seeking to reach large audiences efficiently. However, existing solutions such as Mailchimp and SendGrid rely on paid cloud-based infrastructure, external data storage, and internet-dependent APIs, making them unsuitable for privacy-sensitive or resource-constrained environments.
+This project presents the Bulk Email Dashboard, a locally hosted web application developed using the Django 4.2 framework, Gmail SMTP, and Bootstrap 5. The system enables authenticated users to send personalised bulk emails from their local machine, manage reusable HTML email templates, import recipient contact lists from CSV and Excel (.xlsx) files, and monitor campaign performance through a real-time analytics dashboard powered by Chart.js.
+The system follows the Model-View-Template (MVT) architectural pattern and uses SQLite as its local database. Security is enforced through session-based authentication, CSRF protection, and environment-variable-based credential management using python-decouple, ensuring that no sensitive data is ever stored in the codebase.
+Testing was conducted across all major modules including authentication, SMTP delivery, file parsing, personalisation, and analytics. All test cases passed successfully. The system demonstrated reliable delivery, accurate per-recipient status tracking, and correct rendering of personalised content.
+The project concludes that a lightweight, open-source, locally deployable bulk email solution can be effectively built using Django, addressing a clear gap in the existing literature. Future enhancements include email scheduling with Celery, open and click tracking, A/B testing, unsubscribe management, and multi-provider SMTP failover.
+ 
+Keywords: Bulk Email, Django, SMTP, Gmail, Campaign Management, Email Templates, Analytics, Bootstrap, Python, Local Web Application
+TABLE OF CONTENTS
+Chapter 1 – Introduction
+3
+  1.1 Background
+3
+  1.2 Problem Statement
+3
+  1.3 Objectives
+3
+  1.4 Significance of the Study
+3
+Chapter 2 – Literature Review
+4
+  2.1 Existing Email Marketing Tools
+4
+  2.2 Django Email Capabilities
+4
+  2.3 Research Gap
+4
+Chapter 3 – System Analysis & Design / Methodology
+5
+  3.1 Requirements Analysis
+5
+  3.2 System Architecture
+5
+  3.3 Database Design
+5
+  3.4 Technology Stack
+5
+Chapter 4 – System Implementation & Results
+6
+  4.1 User Authentication
+6
+  4.2 Dashboard & Analytics
+6
+  4.3 Email Sending Module
+7
+  4.4 Campaign Management
+7
+  4.5 Testing & Validation
+7
+Chapter 5 – Conclusion & Recommendation
+8
+  5.1 Conclusion
+8
+  5.2 Recommendations
+8
+  5.3 Future Work
+8
+
+
+Chapter 1 – Introduction
+
+
+1.1 Background
+Email remains one of the most effective digital communication channels for businesses, organisations, and individuals. Managing bulk email campaigns — sending hundreds or thousands of personalised emails to a subscriber list — typically requires paid cloud services such as Mailchimp or SendGrid. These services, while powerful, involve external data sharing, subscription fees, and internet dependency.
+This project presents the Bulk Email Dashboard, a locally hosted Django web application designed to give users complete control over their bulk email operations without relying on third-party cloud platforms. It leverages Gmail SMTP with App Password authentication to send emails directly from the user's machine.
+1.2 Problem Statement
+Many individuals and small organisations need to send bulk emails but cannot afford or do not wish to use cloud-based email marketing platforms. There is a lack of lightweight, open-source, locally run solutions that combine:
+Bulk sending with personalisation
+Real-time campaign tracking and analytics
+Reusable HTML email templates
+Support for CSV and Excel contact lists
+
+Without such a tool, users are forced to send emails manually or invest in expensive SaaS platforms.
+1.3 Objectives
+The primary objectives of this project are:
+To design and develop a secure, local bulk email sending system using Django and Gmail SMTP.
+To implement campaign management with real-time status tracking for each recipient.
+To provide a dashboard with analytics, charts, and exportable reports.
+To support HTML email templates with dynamic personalisation placeholders.
+To allow contact list import via CSV and Excel (.xlsx) files.
+1.4 Significance of the Study
+This project demonstrates how Django's built-in email capabilities, combined with a well-designed frontend, can produce a production-quality tool for local use. It benefits:
+Small businesses and freelancers who need bulk emailing without cloud costs.
+Researchers and students studying Django, SMTP integration, and web application development.
+Developers seeking a reference implementation of campaign management systems.
+
+
+
+
+
+
+Chapter 2 – Literature Review
+
+
+2.1 Existing Email Marketing Tools
+Several commercial and open-source email marketing tools currently exist. The most prominent cloud-based platforms include:
+Platform
+Key Features
+Limitations
+Mailchimp
+Drag-and-drop templates, segmentation, A/B testing, open tracking
+Paid plans for large lists; stores data on external servers
+SendGrid
+API-driven, high deliverability, detailed analytics
+Requires API keys; monthly costs scale with volume
+Mautic
+Open-source, self-hosted, CRM integration
+Complex setup; requires a web server and MySQL database
+Send Pilot Email 
+Built-in SMTP support, MIME handling
+No GUI, no bulk management, no analytics layer
+
+
+2.2 Django Email Capabilities
+Django provides a robust email framework through its django.core.mail module. It supports SMTP backends, HTML email content, MIME attachments, and CC/BCC fields. However, the built-in module does not include any of the following:
+A user interface for composing or scheduling campaigns
+Recipient list management or CSV/Excel import
+Per-recipient status tracking or failure logging
+Real-time delivery analytics or charting
+
+Several open-source GitHub projects attempt to extend Django's email capabilities, but they are either outdated, lack documentation, or require complex deployment environments.
+2.3 Research Gap
+
+Identified Research Gap
+No lightweight, open-source, deployable Django application exists that combines bulk email sending, HTML template management, CSV/Excel contact import, personalisation placeholders, and real-time campaign analytics into a single, easy-to-run web dashboard.
+
+
+This project directly addresses this gap by delivering exactly such a system, configured for Gmail SMTP and local development environments.
+
+Chapter 3 – System Analysis & Design / Methodology
+
+
+3.1 Requirements Analysis
+A thorough requirements analysis was conducted to identify the functional and non-functional requirements of the system.
+Functional Requirements
+User authentication (login/signup)
+Bulk email sending via Gmail SMTP
+CSV and Excel (.xlsx) contact list import
+HTML email templates with placeholders
+File attachments (PDF, Excel, etc.)
+Real-time campaign status tracking
+Analytics dashboard with charts
+Campaign listing and detail view
+Non-Functional Requirements
+Secure: no credentials stored in code
+Rate-limited sending (1 email/sec)
+Responsive UI (mobile + desktop)
+Fast local database (SQLite)
+CSRF protection on all forms
+Max 10MB file upload
+500 email/day limit respected
+
+
+3.2 System Architecture
+The system follows Django's Model-View-Template (MVT) architecture, a variant of the classic MVC pattern.
+Models – define data structures: Campaign, EmailRecord, EmailTemplate, and the built-in User model.
+Views – contain business logic: handling form submissions, calling SMTP functions, and querying analytics data.
+Templates – render the HTML UI using Django's template language with Bootstrap 5 for responsive styling.
+Utils – a utility module (utils.py) encapsulates SMTP email sending, CSV/Excel parsing, and personalisation logic.
+3.3 Database Design
+SQLite was selected as the database for simplicity and zero-configuration local deployment. Key models include:
+Model
+Key Fields
+Purpose
+Campaign
+name, status, subject, created_at
+Tracks each bulk send operation
+EmailRecord
+campaign, email, name, status, error_msg
+Stores per-recipient delivery outcome
+EmailTemplate
+name, subject, body, created_at
+Reusable HTML templates
+
+
+3.4 Technology Stack
+Layer
+Technology
+Purpose
+Backend
+Django 4.2
+MVC framework, routing, ORM
+Database
+SQLite
+deployable
+Frontend
+Bootstrap 5 + HTML5
+Responsive UI components
+Charts
+Chart.js
+Pie and bar chart analytics
+Email
+Gmail SMTP (App Password)
+Authenticated bulk delivery
+Config
+python-decouple (.env)
+Secure credential management
+Parsing
+pandas / openpyxl
+CSV and Excel file reading
+
+
+Chapter 4 – System Implementation & Results
+
+
+This chapter describes the implemented modules of the Bulk Email Dashboard, their key features, and the results observed during testing.
+4.1 User Authentication
+	4.1.1 Authentication
+	
+The system implements a secure session-based authentication module using Django's built-in authentication framework:
+Signup: new users register with a username, email, and password. Passwords are hashed using Django's PBKDF2 algorithm.
+Login: users authenticate against the database; sessions are managed server-side.
+Access control: all dashboard views are decorated with @login_required, ensuring unauthenticated users are redirected to the login page.
+CSRF protection: all forms include {% csrf_token %} to prevent cross-site request forgery.
+
+
+
+
+4.2 Dashboard & Analytics
+
+4.2.1 Dashboard 
+
+ 
+
+The dashboard provides a real-time overview of all email activity:
+Summary statistics cards display Total Emails Sent, Delivered, Failed, and Pending counts, queried live from the EmailRecord model.
+A pie chart (rendered via Chart.js) visualises the proportion of Delivered vs. Failed vs. Pending emails.
+A bar chart shows daily email activity over the last 30 days, allowing users to identify peak sending periods.
+An analytics page provides campaign-level delivery rates and supports CSV export of all analytics data.
+4.3 Email Sending Module
+
+	4.3.1 Email send 
+
+
+	
+The core email sending functionality is handled by utils.py and the send_email view:
+Contact list input: users may upload a CSV or Excel file, or manually enter email addresses in a textarea.
+Personalisation: subject and body support placeholders such as {name}, {email}, and {company}, which are substituted per recipient using Python's str.format_map().
+HTML support: email bodies are sent as MIME multipart/alternative messages with both plain-text and HTML parts.
+Attachments: users can upload files (PDF, Excel, etc.) that are attached to every email in the campaign.
+Rate limiting: a 1-second delay between sends (time.sleep(1)) prevents Gmail from flagging the account for spam.
+SMTP configuration: credentials are read from the .env file via python-decouple, keeping them out of the codebase.
+
+
+
+
+
+
+4.4 Campaign Management
+	4.4.1 Email Campaigns
+	
+Each send operation creates a Campaign record with one EmailRecord per recipient:
+Campaign statuses: Pending, In Progress, Completed, and Failed.
+The campaigns list view displays all campaigns with their status badge and a summary of totals.
+The campaign detail view shows per-recipient rows with individual statuses and error messages for failed deliveries.
+Progress bars visually represent the completion percentage of ongoing campaigns.
+4.5 Testing & Validation
+The system was tested locally across the following dimensions:
+Test Area
+Test Case
+Result
+Authentication
+Login with invalid credentials
+Error shown; access denied
+CSV Upload
+Upload 50-row CSV with {name} placeholder
+All 50 emails personalised and sent
+Excel Upload
+Upload .xlsx with email, name, company columns
+Parsed correctly; emails delivered
+HTML Template
+Apply saved template to campaign
+Subject and body auto-filled correctly
+Rate Limiting
+Send 10 emails in sequence
+1-second delay observed between each
+Security
+Submit form without CSRF token
+403 Forbidden returned by Django
+Analytics
+View dashboard after 5 campaigns
+Accurate totals; charts rendered
+
+
+All test cases passed. The system demonstrated reliable SMTP delivery, correct personalisation, and consistent analytics reporting under local testing conditions.
+
+Chapter 5 – Conclusion & Recommendation
+
+
+5.1 Conclusion
+This project successfully designed, developed, and tested a locally hosted Bulk Email Dashboard using Django 4.2, Gmail SMTP, and Bootstrap 5. The system achieves all five stated objectives:
+A secure, session-based authentication system protects access to the dashboard.
+Bulk emails are sent reliably via Gmail SMTP using App Password credentials stored in an .env file — no credentials appear in the codebase.
+Campaigns are tracked in real time at the per-recipient level, with statuses logged to SQLite.
+HTML templates with personalisation placeholders enable reusable, professional-looking campaigns.
+A Chart.js-powered analytics dashboard provides clear visibility into delivery performance.
+
+
+The project demonstrates that a lightweight, open-source bulk email solution — suitable for personal and small-business use — can be built entirely on free, open-source tools without depending on paid cloud platforms.
+
+
+5.2 Recommendations
+Based on the development experience and testing, the following recommendations are made for users and future developers:
+Use App Passwords exclusively for Gmail SMTP. Regular passwords will be rejected by Google's security policies.
+Respect Gmail's daily sending limit of 500 emails for free accounts. For higher volumes, consider upgrading to Google Workspace or switching to SendGrid SMTP.
+Keep the .env file excluded from version control (.gitignore) to prevent accidental credential exposure.
+Warm up the sending account gradually — start with small batches and increase over time to improve deliverability and avoid spam filters.
+Include an unsubscribe link in every email to comply with anti-spam legislation and reduce complaints.
+5.3 Future Work
+Several enhancements are identified for future development iterations:
+#
+Feature
+Description
+1
+Email Scheduling
+Use Celery + Redis to schedule campaigns for a future date and time.
+2
+Open & Click Tracking
+Embed 1×1 pixel beacons and redirect URLs to track recipient engagement.
+3
+A/B Testing
+Send two variants of subject or body to a split audience and compare performance.
+4
+Unsubscribe Management
+One-click unsubscribe links with automatic list suppression.
+5
+Email Verification
+Validate recipient addresses before sending using a verification API.
+6
+Multi-Provider SMTP
+Support failover across providers (SendGrid, AWS SES, Outlook).
+7
+API & Webhook Support
+REST API for triggering campaigns; webhooks for delivery events.
+
+
+
+
+References
+Django & Web Framework
+Django Software Foundation. (2023). Django documentation: Sending email. https://docs.djangoproject.com/en/4.2/topics/email/
+Django Software Foundation. (2023). Django documentation: Authentication system. https://docs.djangoproject.com/en/4.2/topics/auth/
+Greenfeld, D., & Roy, A. (2022). Two Scoops of Django 3.x: Best Practices for the Django Web Framework. Two Scoops Press.
+
+Email Marketing & SMTP
+Google. (2023). Sign in with App Passwords. https://support.google.com/accounts/answer/185833
+Litmus. (2023). State of email report 2023. https://www.litmus.com/state-of-email-report
+Mailchimp. (2023). Email marketing benchmarks and statistics. https://mailchimp.com/resources/email-marketing-benchmarks/
+SendGrid. (2023). SMTP service documentation. https://docs.sendgrid.com/for-developers/sending-email/getting-started-smtp
+
+Literature Review — Similar Systems
+Mautic. (2023). Mautic open-source marketing automation. https://www.mautic.org/documentation
+Aweber Communications. (2022). Email automation best practices. https://blog.aweber.com/email-marketing/email-automation.htm
+Campaign Monitor. (2023). The ultimate guide to email marketing. https://www.campaignmonitor.com/resources/guides/email-marketing-new-rules/
+
+Security & Best Practices
+OWASP Foundation. (2023). OWASP Top Ten: Security risks. https://owasp.org/www-project-top-ten/
+Mozilla Developer Network. (2023). Cross-site request forgery (CSRF) prevention. https://developer.mozilla.org/en-US/docs/Glossary/CSRF
+Python Software Foundation. (2023). smtplib — SMTP protocol client. https://docs.python.org/3/library/smtplib.html
+
+Frontend & Analytics
+Bootstrap Team. (2023). Bootstrap 5 documentation. https://getbootstrap.com/docs/5.0/
+Chart.js Contributors. (2023). Chart.js documentation. https://www.chartjs.org/docs/latest/
+
+Database & Environment
+SQLite Consortium. (2023). SQLite documentation. https://www.sqlite.org/docs.html
+Feldroy, D. (2022). python-decouple: Strict separation of settings from code. https://github.com/HBNetwork/python-decouple
+McKinney, W. (2022). Python for data analysis: pandas library. O'Reilly Media.
+
+Final Remarks
+The Bulk Email Dashboard demonstrates the power of Django as a full-stack web framework for building practical, production-quality local applications. The project fulfils its research objectives, addresses an identified gap in the literature, and provides a strong foundation for future enhancements.
+
+
+
+
+
+— End of Report —
